@@ -1,0 +1,4 @@
+ALTER TABLE users ADD COLUMN IF NOT EXISTS plan text NOT NULL DEFAULT 'free' CHECK (plan IN ('free','pro','team'));
+CREATE TABLE IF NOT EXISTS organizations (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL, owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE, created_at timestamptz DEFAULT now());
+CREATE TABLE IF NOT EXISTS org_members (org_id uuid REFERENCES organizations(id) ON DELETE CASCADE, user_id uuid REFERENCES users(id) ON DELETE CASCADE, role text NOT NULL CHECK (role IN ('owner','admin','editor','commenter','viewer')), PRIMARY KEY (org_id, user_id));
+CREATE TABLE IF NOT EXISTS org_invites (token_hash text PRIMARY KEY, org_id uuid NOT NULL REFERENCES organizations(id) ON DELETE CASCADE, email text NOT NULL, role text NOT NULL CHECK (role IN ('admin','editor','commenter','viewer')), expires_at timestamptz NOT NULL);
